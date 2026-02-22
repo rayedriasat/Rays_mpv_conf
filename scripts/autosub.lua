@@ -19,7 +19,7 @@ local logins = {
 -->>    OPTIONS
 --=============================================================================
 local bools = {
-    auto = true,
+    auto = false,
     debug = false,
     force = false,
     utf8 = true,
