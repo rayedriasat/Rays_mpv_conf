@@ -11,6 +11,7 @@ REM Get the script directory
 set "SCRIPT_DIR=%~dp0"
 set "TARGET_DIR=%APPDATA%\mpv"
 set "SCRIPTS_DIR=%TARGET_DIR%\scripts"
+set "OPTS_DIR=%TARGET_DIR%\script-opts"
 
 REM Create target directory if it doesn't exist
 echo Creating MPV config directory...
@@ -27,6 +28,14 @@ if not exist "%SCRIPTS_DIR%" (
     echo   Created: %SCRIPTS_DIR%
 ) else (
     echo   Directory already exists: %SCRIPTS_DIR%
+)
+
+REM Create script-opts directory if it doesn't exist
+if not exist "%OPTS_DIR%" (
+    mkdir "%OPTS_DIR%"
+    echo   Created: %OPTS_DIR%
+) else (
+    echo   Directory already exists: %OPTS_DIR%
 )
 
 echo.
@@ -54,6 +63,35 @@ if exist "%SCRIPT_DIR%scripts" (
 )
 
 echo.
+
+REM Copy script-opts config files. Existing files are NEVER overwritten so
+REM your OpenSubtitles API key survives re-running this installer.
+if exist "%SCRIPT_DIR%script-opts" (
+    echo Copying script-opts...
+    for %%f in ("%SCRIPT_DIR%script-opts\*.conf") do (
+        if exist "%OPTS_DIR%\%%~nxf" (
+            echo   Kept existing: %%~nxf
+        ) else (
+            copy /Y "%%f" "%OPTS_DIR%\" >nul
+            echo   Copied: %%~nxf
+        )
+    )
+) else (
+    echo   Warning: script-opts directory not found
+)
+
+echo.
+
+REM curl is what the subtitle downloader uses
+where curl >nul 2>&1
+if %ERRORLEVEL% EQU 0 (
+    echo curl found - subtitle downloader ready.
+) else (
+    echo WARNING: curl not found on PATH. The subtitle downloader needs it.
+    echo          It ships with Windows 10 1803+ in C:\Windows\System32.
+)
+
+echo.
 echo ========================================
 echo   Configuration Complete!
 echo ========================================
@@ -76,7 +114,7 @@ if %ERRORLEVEL% EQU 0 (
     echo.
     echo Installation Options:
     echo.
-    echo 1. Chocolatey (Recommended):
+    echo 1. Chocolatey ^(Recommended^):
     echo    choco install mpv
     echo.
     echo 2. Download from official website:

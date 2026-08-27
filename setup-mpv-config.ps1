@@ -10,6 +10,7 @@ Write-Host ""
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $TargetDir = "$env:APPDATA\mpv"
 $ScriptsDir = "$TargetDir\scripts"
+$OptsDir    = "$TargetDir\script-opts"
 
 # Create target directory if it doesn't exist
 Write-Host "Creating MPV config directory..." -ForegroundColor Yellow
@@ -26,6 +27,13 @@ if (-not (Test-Path $ScriptsDir)) {
     Write-Host "  Created: $ScriptsDir" -ForegroundColor Green
 } else {
     Write-Host "  Directory already exists: $ScriptsDir" -ForegroundColor Gray
+}
+
+if (-not (Test-Path $OptsDir)) {
+    New-Item -ItemType Directory -Path $OptsDir -Force | Out-Null
+    Write-Host "  Created: $OptsDir" -ForegroundColor Green
+} else {
+    Write-Host "  Directory already exists: $OptsDir" -ForegroundColor Gray
 }
 
 Write-Host ""
@@ -57,6 +65,37 @@ if (Test-Path $SourceScriptsDir) {
     }
 } else {
     Write-Host "  Warning: scripts directory not found" -ForegroundColor Red
+}
+
+Write-Host ""
+
+# Copy script-opts. Existing files are NEVER overwritten, so an
+# OpenSubtitles API key already entered survives re-running this installer.
+$SourceOptsDir = Join-Path $ScriptDir "script-opts"
+if (Test-Path $SourceOptsDir) {
+    Write-Host "Copying script-opts..." -ForegroundColor Yellow
+    foreach ($Conf in Get-ChildItem -Path $SourceOptsDir -Filter "*.conf") {
+        $Dest = Join-Path $OptsDir $Conf.Name
+        if (Test-Path $Dest) {
+            Write-Host "  Kept existing: $($Conf.Name)" -ForegroundColor Gray
+        } else {
+            Copy-Item -Path $Conf.FullName -Destination $Dest -Force
+            Write-Host "  Copied: $($Conf.Name)" -ForegroundColor Green
+        }
+    }
+} else {
+    Write-Host "  Warning: script-opts directory not found" -ForegroundColor Red
+}
+
+Write-Host ""
+
+# curl powers the subtitle downloader
+if (Get-Command curl.exe -ErrorAction SilentlyContinue) {
+    Write-Host "curl found - subtitle downloader ready." -ForegroundColor Green
+} else {
+    Write-Host "WARNING: curl.exe not found on PATH." -ForegroundColor Red
+    Write-Host "         The subtitle downloader needs it. It ships with" -ForegroundColor Red
+    Write-Host "         Windows 10 1803+ in C:\Windows\System32." -ForegroundColor Red
 }
 
 Write-Host ""
