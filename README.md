@@ -1,18 +1,33 @@
-# MPV Configuration
+<div align="center">
 
-A curated MPV configuration with enhanced features for better video playback experience.
+# Ray's mpv Setup
 
-## Features
+**A batteries-included [mpv](https://mpv.io) configuration for Windows: one-key, correctly-synced subtitles, persistent watch history and resume-anywhere playback.**
 
-- **Persistent Playback**: Automatically saves and resumes playback position
-- **Smart Subtitle Management**: One-keypress subtitle search & download (OpenSubtitles + Addic7ed), with exact release matching
-- **Playlist Memory**: Remembers last played position in playlists
-- **Folder Position Memory**: Remembers last played file when opening folders
-- **History on Empty Start**: Opening MPV with no file shows the **playback history** UI so you can pick what to play (no auto-play).
-- **Playback History**: **Persistent** history (survives reboots) in two columns: **Local files** and **Online streams**. Press **h** to show; **Tab** to switch column, **↑/↓** to select, **Enter** to play, **Del** to remove. Local files that no longer exist are shown with strikethrough.
-- **Volume Boost**: Extended volume range up to 300%
+[![mpv](https://img.shields.io/badge/mpv-config%20%2B%20Lua%20scripts-691F69?logo=mpv&logoColor=white)](https://mpv.io)
+[![Lua](https://img.shields.io/badge/Lua-4%20scripts-2C2D72?logo=lua&logoColor=white)](scripts/)
+[![Windows](https://img.shields.io/badge/Windows-one--click%20install-0078D6?logo=windows&logoColor=white)](#quick-setup)
 
-## Quick Setup
+</div>
+
+---
+
+## Highlights
+
+| | Feature | What it does |
+|---|---|---|
+| 🎯 | **Exact-match subtitles** | Press `b` (English) or `n` (Bengali). Subtitles are found by file hash, then IMDb id, then verified against the title, year, season and episode, and ranked by release tags. It never loads a subtitle for the wrong title. |
+| 🔀 | **Three subtitle providers** | Gestdown (Addic7ed), OpenSubtitles and SubDL are searched together; `Shift`+`b` cycles to the next candidate if the sync is off. |
+| 🕘 | **Persistent history** | Two-column overlay of local files and online streams that survives reboots (`h`). Opening mpv with no file shows it, so you can pick up where you left off. |
+| ⏯️ | **Resume everywhere** | Remembers your position in every file, the last episode in a playlist, and the last file in a folder. |
+| 🔊 | **Volume boost** | Volume up to 300% for quiet sources. |
+| ⚡ | **Zero dependencies** | Pure Lua plus the `curl` that ships with Windows 10+. No Python, no extra installs. |
+
+### Why the subtitle script exists
+
+Most subtitle plugins trust the provider's fuzzy text search, which is often wrong. Searching OpenSubtitles for `The.Fantastic.Four.First.Steps.2025...mkv` returns 2,269 results and none of them is the film. Resolving the title to its IMDb id first returns 29 correct ones. `autosub.lua` (~1,000 lines) is built around that observation; [how it works](#how-it-finds-the-exact-subtitle) is explained below.
+
+## Quick setup
 
 ### Windows (One-Click Install)
 
@@ -201,4 +216,4 @@ the process list either.
 
 ## License
 
-Feel free to use and modify this configuration as needed.
+Free to use, modify and share.
